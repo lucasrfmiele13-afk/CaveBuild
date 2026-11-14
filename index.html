@@ -820,14 +820,15 @@ function wipe(){if(!wp)wp=1;else{SS([]);wp=0}settings()}
 function resetCfg(){try{localStorage.removeItem('mc25cfg')}catch(e){}Object.assign(ST,DEF);ST.kb={act:'j',put:'k',run:'shift',inv:'e',u:'w',d:'s',l:'a',r:'d',pa:'escape',nx:'.',pv:','};ST.pos={};apply();settings()}
 function resetUI(){ST.pos={};ST.sc=1;apply();SC();settings('toque')}
 let LANG=(()=>{try{const v=localStorage.getItem('mc25lang');if(v)return v}catch(e){}return(navigator.language||'pt').toLowerCase().startsWith('en')?'en':'pt'})();
-const TRe={geral:'General',som:'Sound',acess:'Accessibility',toque:'Touch',ctrl:'Controls',teclado:'Keyboard',video:'Video',como:'How to play',arm:'Storage',lang:'Languages'};
+const TRe={geral:'General',som:'Sound',acess:'Accessibility',toque:'Touch',ctrl:'Controls',teclado:'Keyboard',video:'Video',como:'How to play',arm:'Storage',lang:'Languages',tex:'Textures'};
 function setLang(l){LANG=l;try{localStorage.setItem('mc25lang',l)}catch(e){}settings('lang')}
-const SETS=[['geral','Geral'],['som','Som'],['acess','Acessibilidade'],['toque','Toque'],['ctrl','Controles'],['teclado','Teclado'],['video','Vídeo'],['como','Como jogar'],['arm','Armazenamento'],['lang','Línguas']];
+const SETS=[['geral','Geral'],['som','Som'],['acess','Acessibilidade'],['toque','Toque'],['ctrl','Controles'],['teclado','Teclado'],['video','Vídeo'],['como','Como jogar'],['arm','Armazenamento'],['tex','Texturas'],['lang','Línguas']];
 function settings(c){curCat=c=c||curCat;let b='';wp=c=='arm'?wp:0;
  if(c=='geral')b=row('aj','Pulo automático')+row('peace','Dificuldade')+row('an0','Animais')+row('as','Salvar sozinho')+row('nm','Nome do item')+row('tt','Tempo do nome')+row('qp','Painel de missões')+`<p>O pulo automático faz o personagem contornar cantos e quinas sozinho.</p>`;
  else if(c=='som')b=somCfg();
  else if(c=='acess')b=row('hc','Alto contraste')+row('big','HUD grande')+row('flash','Flashes de dano')+row('vib','Vibrar ao levar dano')+row('ol','Contorno do bloco')+row('nm','Nome do item')+row('br','Brilho');
  else if(c=='toque')b=row('analog','Direção')+row('dz','Zona morta do analógico')+row('sc','Tamanho dos botões')+row('op','Opacidade dos controles')+row('lh','Lado do direcional')+row('vb','Vibrar ao tocar')+`<button onclick='editUI()'>Ajustar na tela</button><button onclick='resetUI()'>Restaurar posições</button>`;
+ else if(c=='tex')b=texSetsHTML();
  else if(c=='lang')b=`<p>${LANG=='en'?'Choose the language':'Escolha o idioma'}</p><button onclick='setLang("pt")'>Português${LANG=='pt'?' ✓':''}</button><button onclick='setLang("en")'>English${LANG=='en'?' ✓':''}</button>`;
  else if(c=='ctrl')b=row('dz','Zona morta do analógico')+row('analog','Direção')+row('aj','Pulo automático');
  else if(c=='teclado')b=[['act','Ação (bater)'],['put','Colocar / usar'],['inv','Inventário'],['u','Mover para cima'],['d','Mover para baixo'],['l','Mover para esquerda'],['r','Mover para direita'],['nx','Próximo slot'],['pv','Slot anterior'],['pa','Pausar']].map(([k,l])=>`<div class='op'><span>${l}</span><button data-k='${k}' onclick='rebind(this)'>${KN(ST.kb[k])}</button></div>`).join('')+`<p>Mover: setas ou WASD. Toque numa tecla e aperte a nova.</p>`;
@@ -2433,7 +2434,7 @@ function sxInvite(){if(!ME)return loginMenu('sxInvite');if(!G||G.demo)return sxO
  <button class="go" ${SXsel.size?'':'disabled'} onclick="sxSendInv()">Enviar convite (${SXsel.size})</button><button onclick="pause()">Voltar</button>`)}
 
 // ---- botões no menu inicial e no menu de pausa ----
-{const _t=title;title=function(){_t();try{const b=[...M.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'').includes('mpHome'));if(b)b.insertAdjacentHTML('afterend',`<button onclick="txMenu()">🎨 Texturas</button><button id="sxb" class="pf" onclick="sxOpen()">👥 Social${sxBadge()}</button>`)}catch(e){}};
+{const _t=title;title=function(){_t();try{const b=[...M.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'').includes('mpHome'));if(b)b.insertAdjacentHTML('afterend',`<button onclick="loja()">🛒 Loja</button><button id="sxb" class="pf" onclick="sxOpen()">👥 Social${sxBadge()}</button>`)}catch(e){}};
  const _p=pause;pause=function(){_p();try{const b=M.querySelector('button.go');if(b)b.insertAdjacentHTML('afterend',`<button onclick="sxInv0()">📨 Convidar</button><button id="sxb" class="pf" onclick="sxOpen()">👥 Social${sxBadge()}</button>`)}catch(e){}}}
 
 // ======== Texturas: escolha de estilo visual (tela inicial) ========
@@ -4022,6 +4023,21 @@ const EN={
 'Mundos públicos':'Public worlds','Código: ':'Code: ','🔑 Código da LAN: ':'🔑 LAN code: ','🤝 Agora você e ':'🤝 You and ','Comeu':'Ate','Salvar':'Save','Salvar sozinho':'Auto save',
 'Sair':'Quit','Criar':'Create','Entrar':'Join','Fechar':'Close','Cancelar':'Cancel','Confirmar':'Confirm','Excluir':'Delete','Abrir':'Open','Ok':'OK','Sim':'Yes','Não':'No',
 'Coloque um baú':'Place a chest',
+"🛒 Loja":"🛒 Store",
+"Carregando texturas...":"Loading textures...",
+"Texturas disponíveis:":"Available textures:",
+"A loja ainda não tem texturas. Volte mais tarde.":"The store has no textures yet. Come back later.",
+"Não foi possível abrir a loja. Confira sua conexão.":"Could not open the store. Check your connection.",
+"Texturas ativadas":"Active textures",
+"Minhas texturas":"My textures",
+"Você ainda não baixou texturas.":"You haven't downloaded any textures yet.",
+"🛒 Baixar texturas da loja":"🛒 Download textures from the store",
+"Usar texturas padrão":"Use default textures",
+"Texturas":"Textures",
+"Baixando ":"Downloading ",
+" baixada ✔ — vá em Configurações › Texturas para usar":" downloaded ✔ — go to Settings › Textures to use it",
+"Falha ao baixar ":"Failed to download ",
+". Tente de novo.":". Try again.",
 "Conectando ao servidor…":"Connecting to server…",
 "Conectando ao servidor...":"Connecting to server...",
 "Ranking entre amigos":"Friend ranking",
@@ -4396,6 +4412,63 @@ function trDom(){
   document.querySelectorAll('[placeholder]').forEach(e=>{const p=TXL(e.placeholder);if(p!==e.placeholder)e.placeholder=p});
 }
 new MutationObserver(()=>trDom()).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder']});trDom();
+}
+
+;/* ===== loja de texturas e texturas baixadas ===== */
+{
+const LOJA_BASE='https://lucasrfmiele13-afk.github.io/CaveBuildLoja/';
+let LOJA=[];
+const PK=()=>{try{return JSON.parse(localStorage.getItem('mc25packs')||'{}')||{}}catch(e){return{}}};
+const PKSAVE=o=>{try{localStorage.setItem('mc25packs',JSON.stringify(o))}catch(e){}};
+const PKON=()=>{try{return localStorage.getItem('mc25packon')||''}catch(e){return''}};
+function loja(){
+  menu('<h2>🛒 Loja</h2><div id="lj">Carregando texturas...</div><button onclick="title()">Voltar</button>');M.className='tt';
+  fetch(LOJA_BASE+'index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{LOJA=(j&&j.packs)||[];lojaRender('')}).catch(()=>{const p=document.getElementById('lj');if(p)p.textContent='Não foi possível abrir a loja. Confira sua conexão.'});
+}
+function lojaRender(msg){
+  const p=document.getElementById('lj');if(!p)return;
+  p.innerHTML=(msg?'<p>'+esc(msg)+'</p>':'')+(LOJA.length?'<p>Texturas disponíveis:</p>':'<p>A loja ainda não tem texturas. Volte mais tarde.</p>')+
+    LOJA.map((k,i)=>'<button onclick="lojaBaixar('+i+')">⬇ '+esc(k.name)+(k.author?' · '+esc(k.author):'')+'</button><p>'+esc(k.desc||'')+'</p>').join('');
+}
+async function lojaBaixar(i){
+  const k=LOJA[i];if(!k)return;
+  const ids=Object.keys(k.blocks||{});let n=0;
+  lojaRender('Baixando '+k.name+'...');
+  try{
+    const blocks={};
+    for(const id of ids){
+      const r=await fetch(new URL(k.blocks[id],LOJA_BASE).href,{cache:'no-store'});if(!r.ok)throw 0;
+      const bm=await createImageBitmap(await r.blob());
+      const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(bm,0,0,16,16);
+      blocks[id]=cv.toDataURL('image/png');n++;lojaRender('Baixando '+k.name+': '+n+'/'+ids.length);
+    }
+    const o=PK();o[k.name]={name:k.name,author:k.author||'',blocks};PKSAVE(o);
+    lojaRender(k.name+' baixada ✔ — vá em Configurações › Texturas para usar');
+  }catch(e){lojaRender('Falha ao baixar '+k.name+'. Tente de novo.')}
+}
+function packAtivar(name){
+  if(name&&!PKON()){try{localStorage.setItem('mc25texbase',JSON.stringify(TXC.d))}catch(e){}}
+  let base={};try{base=JSON.parse(localStorage.getItem('mc25texbase')||'{}')||{}}catch(e){}
+  const o=PK();
+  TXC.d=(name&&o[name])?Object.assign({},o[name].blocks):Object.assign({},base);
+  TXC.im={};for(const id in TXC.d)txLoad(id);
+  try{localStorage.setItem('mc25tex',JSON.stringify(TXC.d));localStorage.setItem('mc25packon',name&&o[name]?name:'')}catch(e){}
+  try{for(const k in TIMG)delete TIMG[k]}catch(e){}
+  settings('tex');
+}
+function packRemover(name){const o=PK();delete o[name];PKSAVE(o);if(PKON()===name)packAtivar('');else settings('tex')}
+function texPick(n){
+  if(PKON())packAtivar('');
+  ST.tx=n;try{SC()}catch(e){}try{txApply()}catch(e){}try{for(const k in TIMG)delete TIMG[k]}catch(e){}
+  settings('tex');
+}
+function texSetsHTML(){
+  const o=PK(),on=PKON(),names=Object.keys(o);
+  const sel=!on;
+  const builtin=TXP.map((t,n)=>'<button class="'+(sel&&(ST.tx|0)==n?'go':'')+'" onclick="texPick('+n+')">'+(sel&&(ST.tx|0)==n?'✅ ':'')+t[0]+'</button>').join('');
+  const mine=names.length?names.map(n=>'<div class="row"><button onclick=\'packAtivar('+JSON.stringify(n).replace(/'/g,"\\'")+')\'>'+(on===n?'✅ ':'')+esc(n)+'</button><button class="x" onclick=\'packRemover('+JSON.stringify(n).replace(/'/g,"\\'")+')\'>✕</button></div>').join(''):'<p>Você ainda não baixou texturas.</p>';
+  return '<p>Texturas ativadas</p>'+builtin+'<p>Minhas texturas</p>'+mine+'<button onclick="loja()">🛒 Baixar texturas da loja</button>'+(on?'<button onclick="packAtivar(\'\')">Usar texturas padrão</button>':'');
+}
 }
 </script>
 </body>
